@@ -1,8 +1,8 @@
 # SpillwayGuard AI
-Research prototype: GRU-based pothole-depth estimation for the synthetic Nagarjuna Sagar spillway dataset. This repository contains the submitted trained models and fitted preprocessing objects, real inference, a React/TypeScript UI and FastAPI backend. No model retraining or AI service keys are required.
+Research prototype: GRU-based pothole-depth estimation for the synthetic Nagarjuna Sagar spillway dataset. This repository contains the application source for real inference, a React/TypeScript UI and FastAPI backend. The actual trained model files and synthetic Excel dataset are separate artifacts unless their publication has been approved. No model retraining or AI service keys are required.
 
 ## Windows / VS Code: easiest local start
-1. Extract the ZIP completely, open the **SpillwayGuard-AI** folder in VS Code.
+1. Open the **SpillwayGuard-AI** folder in VS Code. If the models and dataset are missing, copy the three Keras files and four preprocessing files from the project ZIP into models/ and the original dataset.xlsx into data/ before starting.
 2. Install Python 3.12 (with py launcher) and Node.js 22 LTS. Open the integrated PowerShell.
 3. Run `powershell -ExecutionPolicy Bypass -File .\setup.ps1` (one-time; downloads dependencies).
 4. Run `powershell -ExecutionPolicy Bypass -File .\start.ps1`.

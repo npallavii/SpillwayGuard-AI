@@ -1,0 +1,14 @@
+[
+    "Concrete_Age_years",
+    "Repair_Age_years",
+    "Discharge_m3_s",
+    "Reservoir_Level_m",
+    "Spillway_Flow_Velocity_m_s",
+    "Cumulative_Flood_Exposure_h",
+    "Sediment_Concentration_g_L",
+    "Abrasion_Index",
+    "Cavitation_Index",
+    "Flood_Release_Cycles",
+    "Annual_Rainfall_mm",
+    "Concrete_Compressive_Strength_MPa"
+]

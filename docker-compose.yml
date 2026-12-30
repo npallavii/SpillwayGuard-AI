@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: spillway
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: spillway
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U spillway -d spillway"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://spillway:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/spillway
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      ENGINEER_PASSWORD: ${ENGINEER_PASSWORD:?Set ENGINEER_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:
