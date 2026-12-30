@@ -16,13 +16,14 @@ From the project root, run `docker compose up --build`. App: http://127.0.0.1:80
 ## Developer mode
 Run setup.ps1 and set ADMIN_PASSWORD and ENGINEER_PASSWORD as private environment variables first, then in one terminal `cd backend; ..\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000`. In another terminal `cd frontend; npm run dev`. Open http://127.0.0.1:5173. Vite proxies the API. Restart the API after changing environment variables.
 
-## Online deployment (Render)
-A single Docker web service serves the compiled React frontend and FastAPI API on the same HTTPS origin. The included Blueprint (render.yaml) provisions a free web service and free PostgreSQL database in Singapore, with private database networking and generated secrets. A cloud-specific NumPy/h5py inference engine reads the original Keras weights directly, avoiding the large TensorFlow runtime. It was checked against TensorFlow on all 1,000 dataset records; see TEST_RESULTS.md.
+## Online deployment (Render + Neon PostgreSQL)
+The project uses one Render Docker web service for React, FastAPI and the original trained models, and a separate Neon PostgreSQL database in Singapore. Live project: https://spillwayguard-ai-41s9.onrender.com. A cloud-specific NumPy/h5py inference engine reads the original Keras weights directly; see TEST_RESULTS.md.
 
-1. Connect this repository to Render and create a Blueprint using render.yaml. Review the plan before applying it. The included plans are free; confirm quotas and current terms at https://render.com/docs/free.
-2. After deployment, open the service Environment page in your own Render dashboard to access or replace the generated ADMIN_PASSWORD and ENGINEER_PASSWORD. Use the usernames admin and engineer. Keep both passwords private. Never commit environment secrets.
-3. Monitor build/health logs. GET /api/health must report PostgreSQL and production:true. Verify login, both model modes, explanation, report, and persisted history. The actual deployed memory usage has not yet been verified.
-4. Share the verified HTTPS hostname only after testing. A free web service sleeps after idle time and cold starts can take about a minute. Free PostgreSQL expires after 30 days; export important records before expiration. This is not a permanent free production deployment. Check billing/usage limits.
+1. To reproduce hosting, create a Neon PostgreSQL project on the Free plan and obtain its secure connection string. Select the free plan; review the current quotas at https://neon.com/docs/introduction/plans.
+2. Create a Render Blueprint using render.yaml. It provisions only the web service; supply the Neon connection string for DATABASE_URL through Render's secure environment settings, never Git. For existing deployments, update DATABASE_URL on the service Environment page. Review plans before applying them.
+3. Keep APP_SECRET, ADMIN_PASSWORD and ENGINEER_PASSWORD private. The admin and engineer usernames remain unchanged. The application initializes the assessment table at startup.
+4. Check /api/health, login, both model modes, reports and persisted assessment history. The existing project's Blueprint auto-sync is disabled so that infrastructure changes require review.
+5. Render free services sleep when idle and may take around a minute to start. Neon Free retains data while compute sleeps, subject to its plan limits; no free provider promises permanent uptime. Back up important assessment records regularly.
 
 ## Behavior and limitations
 - 12-feature regression: latest exported metrics MAE 0.1992457 m, RMSE 0.2427621 m, R² 0.7936409. The original notebook metrics remain in the historical comparison file.
