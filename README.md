@@ -1,8 +1,8 @@
 # SpillwayGuard AI
-Research prototype: GRU-based pothole-depth estimation for the synthetic Nagarjuna Sagar spillway dataset. This repository contains the application source for real inference, a React/TypeScript UI and FastAPI backend. The actual trained model files and synthetic Excel dataset are separate artifacts unless their publication has been approved. No model retraining or AI service keys are required.
+Research prototype: GRU-based pothole-depth estimation for the synthetic Nagarjuna Sagar spillway dataset. This repository contains the submitted trained models and fitted preprocessing objects, real inference, a React/TypeScript UI and FastAPI backend. No model retraining or AI service keys are required.
 
 ## Windows / VS Code: easiest local start
-1. Open the **SpillwayGuard-AI** folder in VS Code. If the models and dataset are missing, copy the three Keras files and four preprocessing files from the project ZIP into models/ and the original dataset.xlsx into data/ before starting.
+1. Extract the ZIP completely, open the **SpillwayGuard-AI** folder in VS Code.
 2. Install Python 3.12 (with py launcher) and Node.js 22 LTS. Open the integrated PowerShell.
 3. Run `powershell -ExecutionPolicy Bypass -File .\setup.ps1` (one-time; downloads dependencies).
 4. Run `powershell -ExecutionPolicy Bypass -File .\start.ps1`.
@@ -16,15 +16,13 @@ From the project root, run `docker compose up --build`. App: http://127.0.0.1:80
 ## Developer mode
 Run setup.ps1 and set ADMIN_PASSWORD and ENGINEER_PASSWORD as private environment variables first, then in one terminal `cd backend; ..\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000`. In another terminal `cd frontend; npm run dev`. Open http://127.0.0.1:5173. Vite proxies the API. Restart the API after changing environment variables.
 
-## Online deployment (not automatically published)
-A single Docker web service serves both the compiled React frontend and FastAPI API on the same HTTPS origin. This avoids frontend/backend CORS problems. PostgreSQL can be hosted by Neon or another provider. A dedicated CPU service with adequate RAM (start with 2 GB or more and test actual usage) is recommended for TensorFlow and attribution calculations; free resource tiers may not work.
+## Online deployment (Render)
+A single Docker web service serves the compiled React frontend and FastAPI API on the same HTTPS origin. The included Blueprint (render.yaml) provisions a free web service and free PostgreSQL database in Singapore, with private database networking and generated secrets. A cloud-specific NumPy/h5py inference engine reads the original Keras weights directly, avoiding the large TensorFlow runtime. It was checked against TensorFlow on all 1,000 dataset records; see TEST_RESULTS.md.
 
-1. Create a PostgreSQL database in your chosen hosting account. Copy its secure connection string; never commit it.
-2. Push the contents to your Git repository. Only publish model/data artifacts with permission from the project team.
-3. Create a Docker web service in your hosting account (e.g. Render) pointing at the repository and root Dockerfile. The included render.yaml is a deployment template, not an active deployment. Select a plan you approve independently; no paid plan is automatically purchased.
-4. Set APP_ENV=production, DATABASE_URL (your PostgreSQL connection string, with TLS options as provided), APP_SECRET (random 32+ characters), ADMIN_PASSWORD and ENGINEER_PASSWORD (unique, strong 12+ character passwords). Hosting injects PORT. Never put secrets in Git.
-5. Deploy and monitor build/health logs. GET /api/health must report PostgreSQL and production:true. Verify login, both model modes, explanation, report, and persisted history; check resource usage.
-6. Share the verified HTTPS hostname only after login and functionality tests. This package does not contain hosted account credentials or a fabricated public URL.
+1. Connect this repository to Render and create a Blueprint using render.yaml. Review the plan before applying it. The included plans are free; confirm quotas and current terms at https://render.com/docs/free.
+2. After deployment, open the service Environment page in your own Render dashboard to access or replace the generated ADMIN_PASSWORD and ENGINEER_PASSWORD. Use the usernames admin and engineer. Keep both passwords private. Never commit environment secrets.
+3. Monitor build/health logs. GET /api/health must report PostgreSQL and production:true. Verify login, both model modes, explanation, report, and persisted history. The actual deployed memory usage has not yet been verified.
+4. Share the verified HTTPS hostname only after testing. A free web service sleeps after idle time and cold starts can take about a minute. Free PostgreSQL expires after 30 days; export important records before expiration. This is not a permanent free production deployment. Check billing/usage limits.
 
 ## Behavior and limitations
 - 12-feature regression: latest exported metrics MAE 0.1992457 m, RMSE 0.2427621 m, R² 0.7936409. The original notebook metrics remain in the historical comparison file.

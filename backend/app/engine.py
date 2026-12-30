@@ -9,7 +9,11 @@ import json, pickle, threading
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
-import keras
+INFERENCE=os.getenv("SG_INFERENCE","keras")
+if INFERENCE=="lightweight":
+    from .lightweight import OneStepGRU
+else:
+    import keras
 
 ROOT = Path(__file__).resolve().parents[2]
 F12 = json.loads((ROOT/"data/features_12.json").read_text())
@@ -26,7 +30,7 @@ def load(mode):
     with LOCK:
         if mode not in MODELS:
             m,s,f = FILES[mode]
-            model=keras.models.load_model(ROOT/"models"/m,compile=False,safe_mode=True)
+            model=OneStepGRU(ROOT/"models"/m) if INFERENCE=="lightweight" else keras.models.load_model(ROOT/"models"/m,compile=False,safe_mode=True)
             with open(ROOT/"models"/s,"rb") as fp: scaler=pickle.load(fp)
             if list(scaler.feature_names_in_)!=f or model.input_shape[-1]!=len(f):
                 raise RuntimeError("Model/scaler feature mismatch")
@@ -41,7 +45,7 @@ def evaluate(mode, rows):
     x=pd.DataFrame(rows,columns=features)
     scaled=scaler.transform(x).astype("float32").reshape(-1,1,len(features))
     with LOCK:
-        chunks=[model(scaled[i:i+512],training=False).numpy() for i in range(0,len(scaled),512)]
+        chunks=[np.asarray(model(scaled[i:i+512],training=False)) for i in range(0,len(scaled),512)]
     return np.concatenate(chunks,axis=0)
 
 def validate(mode, values):

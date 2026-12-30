@@ -7,3 +7,5 @@
 - PostgreSQL adapter and Docker Compose configuration are provided. Live PostgreSQL and hosted Docker build have not been executed in this environment.
 - Public hosting: not deployed; a hosting account, repository and cloud database must be connected/configured.
 - Browser walkthrough before inspection-review addition: login, dashboard, 12-feature prediction 3.247 m, history, responsive 390 px width and no JavaScript page errors passed. Final added review UI passed TypeScript and Vite build; review endpoint passed smoke test.
+- Cloud lightweight inference comparison: all 1,000 records, maximum absolute differences against original Keras predictions 7.153e-7 m (12-feature), 4.769e-7 m (14-feature), 3.577e-7 (severity probabilities); all severity labels identical. Comparison ran with scikit-learn 1.8; cloud pins original 1.6.1.
+- Cloud inference API smoke tests with original scikit-learn 1.6.1 passed; local process peak RSS approximately 189 MiB. This is a local measurement, not a guarantee of Render memory usage or latency.
